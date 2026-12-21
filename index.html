@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Matrices in AI: Live Demo</title>
+<meta name="claude:search" content="Interactive math poster demo showing how matrices power AI. Draw a 5×5 pixel pattern and a tiny neural network classifies it, rotate and flip a shape with a 2×2 transformation matrix, and get movie recommendations from a taste vector times a matrix. Like a linear algebra playground or science fair demo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7fb;--fg:#14172b;--card:#fff;--mut:#5b6080;--ac:#5b5bf0;--ac2:#e0457b;--bd:#dfe2f0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--fg:#eef0ff;--card:#151c36;--mut:#9aa3d0;--ac:#8b8bff;--ac2:#ff6fa0;--bd:#2a3358;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1020;--fg:#eef0ff;--card:#151c36;--mut:#9aa3d0;--ac:#8b8bff;--ac2:#ff6fa0;--bd:#2a3358;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.7rem;margin:0}.sub{color:var(--mut);margin:4px 0 16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 14px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px}
+.row{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}.col{flex:1 1 280px;min-width:0}
+.idea{color:var(--mut);font-size:.92rem;margin:0 0 12px}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:8px 0;overflow-x:auto;font-size:.95rem}
+#grid{display:grid;grid-template-columns:repeat(5,52px);gap:4px;margin:6px 0 10px}
+#grid i{width:52px;height:52px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);cursor:pointer}
+#grid i.on{background:var(--ac);border-color:var(--ac)}
+.bar{height:22px;border-radius:6px;background:var(--bd);overflow:hidden;margin:2px 0 8px}.bar b{display:block;height:100%;background:var(--ac);transition:width .25s}
+.bar.top b{background:var(--ac2)}
+.lab{display:flex;justify-content:space-between;font-size:.95rem}
+canvas{width:100%;max-width:340px;aspect-ratio:1;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
+label{display:flex;align-items:center;gap:10px;margin:6px 0}label span{width:70px;font-family:ui-monospace,monospace}input[type=range]{flex:1}
+.hide{display:none}
+</style></head><body><main>
+<h1>Matrices in AI: Live Demo</h1>
+<p class="sub">AI doesn’t see pictures or words. It sees grids of numbers. Try it yourself.</p>
+<nav id="tabs"><button class="on" data-t="a">1. Neural network</button><button data-t="b">2. Image transform</button><button data-t="c">3. Recommender</button></nav>
+
+<section class="card" id="a">
+<p class="idea">Matrix idea: <b>scores = W · x</b>. The picture x is a matrix of pixels, W is the weight matrix the network “learned”.</p>
+<div class="row"><div class="col">
+<b>Draw a shape (tap squares)</b><div id="grid"></div>
+<button data-ex="+">Load +</button> <button data-ex="X">Load ×</button> <button data-ex="O">Load ○</button> <button id="noise">Add noise</button> <button id="clr">Clear</button>
+<p class="idea" style="margin-top:12px">What the computer sees:</p><pre id="mat"></pre></div>
+<div class="col"><b>Network’s answer</b><div id="out" style="margin-top:8px"></div><pre id="eq"></pre></div></div></section>
+
+<section class="card hide" id="b">
+<p class="idea">Matrix idea: <b>[x′, y′] = M · [x, y]</b>. Every rotation, flip or zoom of an image is a 2×2 matrix multiplication.</p>
+<div class="row"><div class="col"><canvas id="cv" width="340" height="340"></canvas></div>
+<div class="col"><pre id="tm"></pre>
+<label><span>a</span><input type="range" id="ma" min="-2" max="2" step="0.1" value="1"></label>
+<label><span>b</span><input type="range" id="mb" min="-2" max="2" step="0.1" value="0"></label>
+<label><span>c</span><input type="range" id="mc" min="-2" max="2" step="0.1" value="0"></label>
+<label><span>d</span><input type="range" id="md" min="-2" max="2" step="0.1" value="1"></label>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button data-p="1,0,0,1">Identity</button><button data-p="0.71,-0.71,0.71,0.71">Rotate 45°</button><button data-p="-1,0,0,1">Flip</button><button data-p="1.5,0,0,1.5">Zoom</button><button data-p="1,0.8,0,1">Shear</button></div></div></div></section>
+
+<section class="card hide" id="c">
+<p class="idea">Matrix idea: <b>scores = V · u</b>. Your taste is a vector u. Each movie is a row of the matrix V. Netflix-style apps do this with millions of rows.</p>
+<div class="row"><div class="col"><b>Your taste</b>
+<label><span>Action</span><input type="range" id="ua" min="0" max="1" step="0.05" value="0.8"></label>
+<label><span>Romance</span><input type="range" id="ur" min="0" max="1" step="0.05" value="0.2"></label>
+<pre id="vm"></pre></div>
+<div class="col"><b>Recommended for you</b><div id="rec" style="margin-top:8px"></div></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$$("#tabs button").forEach(b=>b.onclick=()=>{$$("#tabs button").forEach(x=>x.classList.toggle("on",x===b));["a","b","c"].forEach(i=>$("#"+i).classList.toggle("hide",i!==b.dataset.t));draw();});
+/* 1. Neural network */
+const T={"+":"0010000100111110010000100","X":"1000101010001000101010001","O":"0111010001100011000101110"};
+const names={"+":"Plus  +","X":"Cross ×","O":"Ring  ○"};
+const W=Object.keys(T).map(k=>[...T[k]].map(c=>c==="1"?1:-0.5));
+let x=Array(25).fill(0);
+const g=$("#grid");for(let i=0;i<25;i++){const c=document.createElement("i");c.onclick=()=>{x[i]^=1;net();};g.appendChild(c);}
+function net(){
+ [...g.children].forEach((c,i)=>c.classList.toggle("on",!!x[i]));
+ $("#mat").textContent=[0,1,2,3,4].map(r=>x.slice(r*5,r*5+5).join("  ")).join("\n");
+ const s=W.map(w=>w.reduce((a,v,i)=>a+v*x[i],0));
+ const e=s.map(v=>Math.exp(v/2)),z=e.reduce((a,b)=>a+b),p=e.map(v=>v/z),top=p.indexOf(Math.max(...p)),any=x.some(v=>v);
+ $("#out").innerHTML=Object.keys(T).map((k,j)=>`<div class="lab"><span>${names[k]}</span><span>${any?(p[j]*100).toFixed(0):0}%</span></div><div class="bar ${any&&j===top?"top":""}"><b style="width:${any?p[j]*100:0}%"></b></div>`).join("");
+ $("#eq").textContent=any?"scores = W · x\n"+Object.keys(T).map((k,j)=>names[k]+" → "+s[j].toFixed(1)).join("\n"):"Draw something to begin.";
+}
+$$("[data-ex]").forEach(b=>b.onclick=()=>{x=[...T[b.dataset.ex]].map(Number);net();});
+$("#clr").onclick=()=>{x=Array(25).fill(0);net();};
+$("#noise").onclick=()=>{for(let k=0;k<3;k++)x[Math.floor(Math.random()*25)]^=1;net();};
+x=[...T["+"]].map(Number);net();
+/* 2. Transform */
+const F=[[0,0],[.3,0],[.3,.5],[.7,.5],[.7,.8],[.3,.8],[.3,1.1],[.9,1.1],[.9,1.4],[0,1.4]];
+const cv=$("#cv"),cx=cv.getContext("2d"),S=75,O=170;
+const sl=["ma","mb","mc","md"].map(i=>$("#"+i));
+function shape(m,fill,stroke){cx.beginPath();F.forEach(([px,py],i)=>{const X=m[0]*px+m[1]*py,Y=m[2]*px+m[3]*py;const sx=O+X*S,sy=O-Y*S;i?cx.lineTo(sx,sy):cx.moveTo(sx,sy);});cx.closePath();cx.fillStyle=fill;cx.fill();cx.strokeStyle=stroke;cx.lineWidth=2;cx.stroke();}
+function tf(){
+ const st=getComputedStyle(document.documentElement),m=sl.map(s=>+s.value);
+ cx.clearRect(0,0,340,340);cx.strokeStyle=st.getPropertyValue("--bd");cx.lineWidth=1;
+ for(let i=0;i<=340;i+=S/2){cx.beginPath();cx.moveTo(i,0);cx.lineTo(i,340);cx.moveTo(0,i);cx.lineTo(340,i);cx.stroke();}
+ cx.strokeStyle=st.getPropertyValue("--mut");cx.lineWidth=1.5;cx.beginPath();cx.moveTo(O,0);cx.lineTo(O,340);cx.moveTo(0,O);cx.lineTo(340,O);cx.stroke();
+ shape([1,0,0,1],"transparent",st.getPropertyValue("--mut"));
+ shape(m,st.getPropertyValue("--ac")+"88",st.getPropertyValue("--ac"));
+ $("#tm").textContent=`M = [ ${m[0].toFixed(1).padStart(5)}  ${m[1].toFixed(1).padStart(5)} ]\n    [ ${m[2].toFixed(1).padStart(5)}  ${m[3].toFixed(1).padStart(5)} ]\n\nGray = original, color = after M`;
+}
+sl.forEach(s=>s.oninput=tf);
+$$("[data-p]").forEach(b=>b.onclick=()=>{b.dataset.p.split(",").forEach((v,i)=>sl[i].value=v);tf();});
+/* 3. Recommender */
+const V=[["Action Blast",.9,.1],["Space Wars",1,0],["Spy Romance",.6,.6],["Rom‑Com Weekend",.2,.8],["Love in Paris",.1,.95]];
+function rec(){
+ const u=[+$("#ua").value,+$("#ur").value],r=V.map(([n,a,b])=>[n,a*u[0]+b*u[1]]).sort((p,q)=>q[1]-p[1]),mx=Math.max(...r.map(v=>v[1]),.01);
+ $("#rec").innerHTML=r.map(([n,s],i)=>`<div class="lab"><span>${n}</span><span>${s.toFixed(2)}</span></div><div class="bar ${i===0?"top":""}"><b style="width:${s/mx*100}%"></b></div>`).join("");
+ $("#vm").textContent="V (movies × [action, romance])\n"+V.map(([n,a,b])=>`[ ${a.toFixed(2)}  ${b.toFixed(2)} ]  ${n}`).join("\n")+`\n\nu = [ ${u[0].toFixed(2)}, ${u[1].toFixed(2)} ]`;
+}
+$("#ua").oninput=$("#ur").oninput=rec;
+function draw(){tf();rec();}
+draw();matchMedia("(prefers-color-scheme: dark)").addEventListener("change",tf);
+</script></body></html>
+
